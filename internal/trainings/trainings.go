@@ -35,9 +35,6 @@ func (t *Training) Parse(datastring string) (err error) {
 		return errors.New("invalid steps")
 	}
 
-	t.Steps = steps
-	t.TrainingType = data[1]
-
 	duration, err := time.ParseDuration(data[2])
 
 	if err != nil {
@@ -48,6 +45,8 @@ func (t *Training) Parse(datastring string) (err error) {
 		return errors.New("invalid duration")
 	}
 
+	t.Steps = steps
+	t.TrainingType = data[1]
 	t.Duration = duration
 
 	return nil
@@ -57,30 +56,28 @@ func (t Training) ActionInfo() (string, error) {
 	distance := spentenergy.Distance(t.Steps, t.Height)
 	avgSpeed := spentenergy.MeanSpeed(t.Steps, t.Height, t.Duration)
 
-	var result string
+	var calories float64
+	var err error
 
 	switch t.TrainingType {
 	case "Бег":
-		calories, err := spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
+		calories, err = spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
 
 		if err != nil {
 			return "", fmt.Errorf("failed to calorie calculation (running): %w", err)
 		}
 
-		result = fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", t.TrainingType, t.Duration.Hours(), distance, avgSpeed, calories)
-
 	case "Ходьба":
-		calories, err := spentenergy.WalkingSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
+		calories, err = spentenergy.WalkingSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
 
 		if err != nil {
 			return "", fmt.Errorf("failed to calorie calculation (walking): %w", err)
 		}
 
-		result = fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", t.TrainingType, t.Duration.Hours(), distance, avgSpeed, calories)
-
 	default:
-		return result, fmt.Errorf("неизвестный тип тренировки")
+		return "", errors.New("неизвестный тип тренировки")
 	}
+	result := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n", t.TrainingType, t.Duration.Hours(), distance, avgSpeed, calories)
 
 	return result, nil
 }

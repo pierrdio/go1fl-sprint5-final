@@ -11,9 +11,6 @@ type DataParser interface {
 }
 
 func Info(dataset []string, dp DataParser) {
-	if len(dataset) == 0 {
-		return
-	}
 
 	for _, v := range dataset {
 		err := dp.Parse(v)
@@ -22,12 +19,12 @@ func Info(dataset []string, dp DataParser) {
 			log.Println("failed to parse:", err)
 			continue
 		}
-	}
 
-	info, err := dp.ActionInfo()
-	if err != nil {
-		log.Println("failed to write action info:", err)
-	}
+		info, err := dp.ActionInfo()
+		if err != nil {
+			log.Println("failed to write action info:", err)
+		}
 
-	fmt.Println(info)
+		fmt.Println(info)
+	}
 }

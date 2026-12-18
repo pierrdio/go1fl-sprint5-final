@@ -34,8 +34,6 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 		return errors.New("invalid steps")
 	}
 
-	ds.Steps = steps
-
 	duration, err := time.ParseDuration(data[1])
 
 	if err != nil {
@@ -46,6 +44,7 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 		return errors.New("invalid duration")
 	}
 
+	ds.Steps = steps
 	ds.Duration = duration
 
 	return nil
